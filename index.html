@@ -306,7 +306,10 @@ function fresh(st){const b=Array(N).fill(null),ks=Object.keys(ST[st].ch);ks.forE
  return{st,b,en:st?EMAX:40,co:30,lv:1,xp:0,t:Date.now(),orders:[],seen:{},up:{cap:0,spd:0,luck:0,tip:0,dbl:0,slot:0,bot:0}}}
 try{S=JSON.parse(localStorage.getItem('mergeKitchen1'))}catch(e){}
 if(!S||!S.b||S.b.length!==N)S=fresh(0);
-function fixup(){S.st=S.st||0;S.seen=S.seen||{};S.earned=S.earned||0;S.up=Object.assign({cap:0,spd:0,luck:0,tip:0,dbl:0,slot:0,bot:0},S.up);syncUp();CH=ST[S.st].ch}
+function fixup(){S.st=S.st||0;S.seen=S.seen||{};S.earned=S.earned||0;S.up=Object.assign({cap:0,spd:0,luck:0,tip:0,dbl:0,slot:0,bot:0},S.up);syncUp();CH=ST[S.st].ch;
+ if(!S.efix){S.efix=1;let spent=0;for(let i=0;i<S.st;i++)spent+=ST[i].goal;
+  UP.forEach(u=>{for(let l=0;l<(S.up[u.k]||0);l++)spent+=u.cost?u.cost(l):u.base*2**l});
+  S.earned=Math.max(S.earned,spent+S.co-30)}}
 fixup();
 let CL=null,UID=null,cloudT=null,cloudBusy=false,RANK=null,nick='',AUTH='noconfig';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -479,7 +482,7 @@ function dexOf(si){let got=0,tot=0;for(const [k,c] of Object.entries(ST[si].ch))
 function goStage(){const g=ST[S.st].goal,dx=dexOf(S.st);if(!g||S.co<g||dx.got<dx.tot)return;$('clr').hidden=true;const nx=S.st+1;
  const cu=document.createElement('div');cu.className='curtain';cu.dataset.st=nx;cu.innerHTML=`<div><b>${ST[nx].em}</b>${nx+1}스테이지 · ${ST[nx].name}</div>`;
  document.body.appendChild(cu);SFX.stage();
- setTimeout(()=>{const f=fresh(nx);S={...f,co:S.co-g,seen:S.seen,up:S.up};syncUp();S.en=EMAX;CH=ST[nx].ch;fill();render();say(`${ST[nx].em} ${ST[nx].name}에 오신 걸 환영해요!`)},650);
+ setTimeout(()=>{const f=fresh(nx);S={...f,co:S.co-g,seen:S.seen,up:S.up,earned:S.earned||0,owner:S.owner};syncUp();S.en=EMAX;CH=ST[nx].ch;fill();render();say(`${ST[nx].em} ${ST[nx].name}에 오신 걸 환영해요!`)},650);
  setTimeout(()=>cu.remove(),1650)}
 $('goal').addEventListener('click',e=>{if(e.target.closest('#nextB'))showClear()});
 $('clr').addEventListener('click',e=>{if(e.target.closest('#goB'))goStage();else if(e.target.id==='clr'||e.target.closest('.x')||e.target.closest('#okB'))$('clr').hidden=true});
