@@ -364,7 +364,7 @@ function reward(o){return{co:Math.round(o.items.reduce((s,r)=>s+3*2**r.l,0)*ST[S
 function render(pop,onlyBoard){
  regen();CH=ST[S.st].ch;const st=ST[S.st];
  document.body.dataset.st=S.st;$('ttl').textContent=st.name;
- $('cof').innerHTML=`${st.drink[0]}<span>${st.drink[1]}<small>🪙15 → ⚡15</small></span>`;
+ $('cof').innerHTML=`${st.drink[0]}<span>${st.drink[1]}<small>🪙${15*st.mult} → ⚡15</small></span>`;
  S.b.forEach(x=>{if(x&&!x.g)S.seen[x.c+x.l]=1});
  $('bkN').textContent='('+Object.keys(S.seen).length+' / '+TOTAL+')';
  const ul=S.st<1;$('shopB').classList.toggle('lock',ul);
@@ -374,8 +374,8 @@ function render(pop,onlyBoard){
  $('en').textContent=S.en;$('co').textContent=S.co;$('lvN').textContent=S.lv;
  $('enT').textContent=S.en<EMAX?'/'+EMAX:'MAX';
  $('xpB').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';$('xpT').textContent=S.xp+' / '+need(S.lv);
- const G=st.goal;
- $('goal').innerHTML=G?`<span class="se">${st.em}</span><div class="gm"><div class="gt"><b>${S.st+1}스테이지</b> · 수익 ×${st.mult} · 다음 스테이지까지 🪙${Math.min(S.co,G)} / ${G}</div><div class="bar"><i style="width:${Math.min(100,S.co/G*100)}%"></i></div></div>${S.co>=G?'<button class="next" id="nextB">다음 스테이지 →</button>':''}`
+ const G=st.goal,dx=dexOf(S.st),ready=S.co>=G&&dx.got>=dx.tot;
+ $('goal').innerHTML=G?`<span class="se">${st.em}</span><div class="gm"><div class="gt"><b>${S.st+1}스테이지</b> · 수익 ×${st.mult} · 다음 스테이지까지</div><div class="gt">🪙${Math.min(S.co,G)} / ${G}${S.co>=G?' ✓':''} · 📖 ${dx.got} / ${dx.tot}${dx.got>=dx.tot?' ✓':''}</div><div class="bar"><i style="width:${Math.min(100,(Math.min(1,S.co/G)+dx.got/dx.tot)*50)}%"></i></div></div>${ready?'<button class="next" id="nextB">다음 스테이지 →</button>':''}`
   :`<span class="se">${st.em}</span><div class="gm"><div class="gt"><b>${S.st+1}스테이지</b> · 수익 ×${st.mult} · 마지막 스테이지! 끝없이 즐겨 보세요</div></div>`;
  $('board').innerHTML=S.b.map((x,i)=>{
   if(!x)return`<div class="c" data-i="${i}"></div>`;
@@ -417,7 +417,7 @@ function drop(f,t){if(f===t)return;const A=S.b[f],B=S.b[t];
   return render(t)}
  SFX.swap();S.b[t]=A;S.b[f]=B;render()}
 
-function sell(f){const x=S.b[f];const v=2**x.l*ST[S.st].mult;S.co+=v;S.earned=(S.earned||0)+v;S.b[f]=null;SFX.sell();say(`${info(x.c,x.l)[1]} 판매 +🪙${v}`);render()}
+function sell(f){const x=S.b[f];const v=Math.floor(2**x.l*ST[S.st].mult/2);S.co+=v;S.earned=(S.earned||0)+v;S.b[f]=null;SFX.sell();say(v?`${info(x.c,x.l)[1]} 판매 +🪙${v}`:`${info(x.c,x.l)[1]} 정리했어요`);render()}
 
 function hidePop(){if(popEl){popEl.remove();popEl=null}clearTimeout(popT)}
 function tipFor(el){hidePop();const c=el.dataset.c,l=+el.dataset.l,it=ALL[c].it;
@@ -463,9 +463,9 @@ $('orders').addEventListener('click',e=>{const ni=e.target.closest('.need span')
    c.style.transition='none';c.style.transform=`translateX(${dx}px)`;void c.offsetWidth;
    c.style.transition='transform .4s cubic-bezier(.3,1.2,.5,1)';c.style.transform='';setTimeout(()=>c.style.transition='',450)})},1700)});
 
-$('cof').addEventListener('click',()=>{const d=ST[S.st].drink;if(S.co<15){say('코인이 15개 필요해요');return}
+$('cof').addEventListener('click',()=>{const d=ST[S.st].drink,dc=15*ST[S.st].mult;if(S.co<dc){SFX.err();say(`코인이 ${dc}개 필요해요`);return}
  if(S.en>=EMAX){say('에너지가 이미 가득해요');return}
- S.co-=15;S.en=Math.min(EMAX,S.en+15);SFX.drink();say(`${d[0]} 기운이 난다! ⚡+15`);render()});
+ S.co-=dc;S.en=Math.min(EMAX,S.en+15);SFX.drink();say(`${d[0]} 기운이 난다! ⚡+15`);render()});
 
 $('reset').addEventListener('click',e=>{if(!armed){armed=1;e.target.textContent='정말요? 한 번 더 누르면 처음부터';setTimeout(()=>{armed=0;e.target.textContent='처음부터 다시 하기'},3000);return}
  S=fresh(0);fixup();fill();armed=0;e.target.textContent='처음부터 다시 하기';say('새 주방에 오신 걸 환영해요!');render()});
@@ -475,7 +475,8 @@ function showClear(){const nx=ST[S.st+1],g=ST[S.st].goal;
  <div class="gens">${Object.values(nx.ch).map(c=>`<span>${c.gen}</span>`).join('')}</div>
  ${S.st===0?'<p><b>🛠️ 업그레이드가 열려요!</b></p>':''}<button class="go2" id="goB">🪙${g} 내고 출발!</button><p class="note">새 무대에서는 레벨 1부터 다시 시작하고, 주문이 더 까다로워져요. 업그레이드는 그대로 유지돼요.</p>`;
  $('clr').hidden=false}
-function goStage(){const g=ST[S.st].goal;if(!g||S.co<g)return;$('clr').hidden=true;const nx=S.st+1;
+function dexOf(si){let got=0,tot=0;for(const [k,c] of Object.entries(ST[si].ch))c.it.forEach((_,l)=>{tot++;if(S.seen[k+l])got++});return{got,tot}}
+function goStage(){const g=ST[S.st].goal,dx=dexOf(S.st);if(!g||S.co<g||dx.got<dx.tot)return;$('clr').hidden=true;const nx=S.st+1;
  const cu=document.createElement('div');cu.className='curtain';cu.dataset.st=nx;cu.innerHTML=`<div><b>${ST[nx].em}</b>${nx+1}스테이지 · ${ST[nx].name}</div>`;
  document.body.appendChild(cu);SFX.stage();
  setTimeout(()=>{const f=fresh(nx);S={...f,co:S.co-g,seen:S.seen,up:S.up};syncUp();S.en=EMAX;CH=ST[nx].ch;fill();render();say(`${ST[nx].em} ${ST[nx].name}에 오신 걸 환영해요!`)},650);
