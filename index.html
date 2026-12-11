@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>머지 키친</title>
-<meta name="claude:search" content="재료를 합쳐 주문을 처리하는 모바일 머지 퍼즐 게임. 생성기 버튼을 눌러 재료를 꺼내고 같은 것 두 개를 끌어다 합치면 다음 단계가 된다. 코인을 모으면 주방에서 마법 공방, 바닷속 왕국, 우주 정거장으로 스테이지가 넘어가며 테마와 색이 바뀐다. 도감, 서빙 연출, 코인으로 사는 업그레이드, 닉네임 로그인 저장과 친구 랭킹이 있다. Foodstars, 머지 게임, 요리 게임과 비슷하다.">
+<meta name="claude:search" content="재료를 합쳐 주문을 처리하는 모바일 머지 퍼즐 게임. 생성기 버튼을 눌러 재료를 꺼내고 같은 것 두 개를 끌어다 합치면 다음 단계가 된다. 코인을 모으면 주방에서 마법 공방, 바닷속 왕국, 우주 정거장으로 스테이지가 넘어가며 테마와 색이 바뀐다. 도감, 서빙 연출, 코인으로 사는 업그레이드, 닉네임 로그인 저장, 친구 랭킹, 유튜브로 다 같이 듣는 배경음악이 있다. Foodstars, 머지 게임, 요리 게임과 비슷하다.">
 <script>
 /* ===== Firebase 설정 =====
    Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)에 나오는 firebaseConfig 값을
@@ -43,7 +43,16 @@ button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
 
 <style>
 .top{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:10px}
-.snd{padding:5px 8px;min-height:36px;color:#fff}
+.snd{padding:5px 9px;min-height:36px;color:#fff}
+.snd.on{background:var(--mus);color:var(--gt);animation:glow 1.2s ease-in-out infinite alternate}
+.ytw{position:fixed;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:128px;height:72px;border-radius:10px;overflow:hidden;z-index:15;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;transition:transform .3s}
+.ytw.off{transform:translateY(calc(100% + 40px))}
+.ytw iframe{width:100%;height:100%;pointer-events:none;border:0}
+.ytw::after{content:"";position:absolute;inset:0}
+.np{margin:14px 0;padding:12px 14px;border-radius:12px;background:var(--grout);font:18px/1.3 Jua,sans-serif}
+.np small{display:block;font:13px "Noto Sans KR";color:var(--soft);margin-top:4px}
+.vol{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:20px}
+.vol input{flex:1;accent-color:var(--ok);min-height:44px}
 .top h1{font:clamp(22px,6.5vw,32px)/1.05 Jua,sans-serif;margin:0;flex:1;text-shadow:0 2px 0 var(--bg2)}
 .pill{display:flex;align-items:center;gap:5px;background:var(--bg2);border-radius:99px;padding:5px 12px 5px 8px;font:18px/1 Jua,sans-serif;white-space:nowrap}
 .pill small{font:12px "Noto Sans KR";opacity:.8}
@@ -66,12 +75,13 @@ button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
     <h1 id="ttl">머지 키친</h1>
     <div class="pill" title="에너지">⚡<b id="en">0</b><small id="enT"></small></div>
     <div class="pill" title="코인">🪙<b id="co">0</b></div>
-    <button class="pill snd" id="snd" aria-label="소리 켜기/끄기">🔊</button>
   </div>
   <div class="lv">
     <div class="star" id="lvN">1</div>
     <div class="bar"><i id="xpB" style="width:0"></i></div>
     <span id="xpT">0 / 20</span>
+    <button class="pill snd" id="snd" aria-label="효과음 켜기/끄기">🔊</button>
+    <button class="pill snd" id="bgmB" aria-label="같이 듣기">🎵</button>
   </div>
   <div class="goal" id="goal"></div>
 </header>
@@ -242,6 +252,14 @@ button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
 <button class="lb2" type="button" id="lup">처음이에요 · 이 닉네임으로 가입</button>
 <button class="lb3" type="button" id="lgu">로그인 없이 하기</button></form>
 <p class="rkn">비밀번호는 찾을 수 없으니 잘 기억해 두세요. 로그인하면 어느 기기에서든 이어서 할 수 있어요.</p></div></div>
+<div class="modal" id="bgm" hidden><div class="sheet" role="dialog" aria-label="같이 듣기"><div class="sh"><h2>같이 듣기</h2><span class="dn"></span><button class="x" aria-label="닫기">✕</button></div>
+<div class="np" id="np"></div>
+<button class="go2" id="lsB"></button>
+<label class="vol">🔈<input type="range" id="vol" min="0" max="100" aria-label="음량"></label>
+<div class="lf"><label>유튜브 링크<input id="ytu" placeholder="https://youtu.be/..." autocomplete="off" inputmode="url"></label>
+<button class="lb2" type="button" id="ytB">🎵 모두에게 틀기</button><button class="lb3" type="button" id="ytS">노래 끄기 (모두에게)</button></div>
+<p class="rkn">노래는 반복 재생돼요. 같이 듣기를 켠 사람은 모두 같은 곡의 같은 부분을 듣게 돼요.</p></div></div>
+<div class="ytw off" id="ytw" aria-label="재생 중인 노래"><div id="ytp"></div></div>
 <div class="modal" id="clr" hidden><div class="sheet clr" role="dialog" aria-label="스테이지 클리어"><div class="sh"><span class="dn"></span><button class="x" aria-label="닫기">✕</button></div><div id="clrB"></div></div></div>
 
 <script>
@@ -505,7 +523,7 @@ $('shop').addEventListener('click',e=>{const b=e.target.closest('.buy');
   say(`${u.ic} ${u.nm} 레벨 ${S.up[u.k]}!`);render();shop();burst(r.left+r.width/2,r.top+r.height/2);return}
  if(e.target.id==='shop'||e.target.closest('.x'))$('shop').hidden=true});
 $('book').addEventListener('click',e=>{if(e.target.id==='book'||e.target.closest('.x'))$('book').hidden=true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('book').hidden=true;$('rank').hidden=true;$('login').hidden=true;$('shop').hidden=true;$('clr').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('book').hidden=true;$('rank').hidden=true;$('login').hidden=true;$('shop').hidden=true;$('clr').hidden=true;$('bgm').hidden=true}});
 
 const bd=$('board');
 bd.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-i]');if(!c)return;
@@ -587,7 +605,43 @@ function openLogin(){$('lerr').textContent='';$('login').hidden=false}
 $('login').addEventListener('click',e=>{
  if(e.target.closest('#lgu')){try{localStorage.setItem('mkGuest','1')}catch(_){}$('login').hidden=true;return}
  if(e.target.id==='login'||e.target.closest('.x'))$('login').hidden=true});
+let YTP=null,ytReady=false,BG=null,listen=false,vol=60,ytTitle='',lastBy=null;
+try{listen=localStorage.getItem('mkBgm')==='1';vol=+(localStorage.getItem('mkVol')||60)}catch(e){}
+$('vol').value=vol;
+function loadYT(){if(document.getElementById('ytapi'))return;const t=document.createElement('script');t.id='ytapi';t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t)}
+window.onYouTubeIframeAPIReady=()=>{YTP=new YT.Player('ytp',{width:128,height:72,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0,modestbranding:1},
+ events:{onReady:()=>{ytReady=true;YTP.setVolume(vol);syncBgm()},
+  onStateChange:e=>{if(e.data===0)syncBgm();if(e.data===1){const d=YTP.getVideoData();ytTitle=(d&&d.title)||'';bgmUI()}},
+  onError:e=>{if(e.data===101||e.data===150)say('🎵 이 영상은 퍼가기가 막혀 있어서 틀 수 없어요');else say('🎵 영상을 불러오지 못했어요')}}})};
+const ytId=u=>{u=(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;const m=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return m?m[1]:null};
+function syncBgm(){bgmUI();if(!ytReady||!YTP)return;
+ if(!listen||!BG||!BG.vid){try{YTP.pauseVideo()}catch(e){}return}
+ try{const el=Math.max(0,(Date.now()-BG.at)/1000),cur=(YTP.getVideoData()||{}).video_id;
+  if(cur!==BG.vid){ytTitle='';YTP.loadVideoById({videoId:BG.vid,startSeconds:el});return}
+  const d=YTP.getDuration(),want=d>0?el%d:el,st=YTP.getPlayerState();
+  if(d>0&&Math.abs(YTP.getCurrentTime()-want)>3)YTP.seekTo(want,true);
+  if(st!==1&&st!==3)YTP.playVideo()}catch(e){}}
+function bgmUI(){const on=!!(BG&&BG.vid);
+ $('bgmB').classList.toggle('on',on&&listen);
+ $('ytw').classList.toggle('off',!(on&&listen));
+ $('np').innerHTML=on?`🎵 ${esc(listen&&ytTitle?ytTitle:'노래가 나오는 중')}<small>${esc(BG.by||'누군가')}님이 틀었어요${listen?'':' · 같이 듣기를 켜면 들려요'}</small>`:'지금은 조용해요<small>유튜브 링크를 넣고 모두에게 틀어 보세요</small>';
+ $('lsB').textContent=listen?'🎧 같이 듣기 끄기':'🎧 같이 듣기 켜기';
+ const can=AUTH!=='noconfig'&&!!CL;$('ytB').disabled=!can;$('ytS').disabled=!can||!on;
+ $('ytB').textContent=can?'🎵 모두에게 틀기':'로그인하면 노래를 틀 수 있어요'}
+$('bgmB').addEventListener('click',()=>{bgmUI();$('bgm').hidden=false});
+$('ytw').addEventListener('click',()=>{bgmUI();$('bgm').hidden=false});
+$('bgm').addEventListener('click',e=>{if(e.target.id==='bgm'||e.target.closest('.x'))$('bgm').hidden=true});
+$('lsB').addEventListener('click',()=>{listen=!listen;try{localStorage.setItem('mkBgm',listen?'1':'0')}catch(e){}
+ if(listen){loadYT();if(ytReady&&BG&&BG.vid){try{YTP.playVideo()}catch(e){}}}syncBgm()});
+$('vol').addEventListener('input',e=>{vol=+e.target.value;try{localStorage.setItem('mkVol',vol)}catch(_){}if(ytReady)YTP.setVolume(vol)});
+$('ytB').addEventListener('click',async()=>{const id=ytId($('ytu').value);if(!id){SFX.err();say('🎵 유튜브 링크를 확인해 주세요');return}
+ if(!window.MKBGM)return;try{await window.MKBGM.set(id,nick||'플레이어');$('ytu').value='';
+  if(!listen){listen=true;try{localStorage.setItem('mkBgm','1')}catch(e){}loadYT()}if(ytReady){try{YTP.loadVideoById({videoId:id,startSeconds:0})}catch(e){}}say('🎵 모두에게 노래를 틀었어요')}
+ catch(e){say(/permission/.test(e&&e.code||'')?'🎵 Firestore 규칙에 room 부분을 추가해 주세요':'🎵 노래를 틀지 못했어요')}});
+$('ytS').addEventListener('click',async()=>{if(!window.MKBGM)return;try{await window.MKBGM.set('',nick||'플레이어');say('🎵 노래를 껐어요')}catch(e){say('🎵 노래를 끄지 못했어요')}});
+setInterval(()=>{if(listen&&BG&&BG.vid)syncBgm()},4000);
 window.MKG={
+ bgm(d){const prev=BG&&BG.vid;BG=d;if(d&&d.vid&&d.vid!==prev&&d.by&&d.by!==nick&&lastBy!==null)say(`🎵 ${d.by}님이 노래를 ${prev?'바꿨어요':'틀었어요'}`);lastBy=d?d.by:'';if(d&&d.vid)loadYT();syncBgm()},
  authState(st){AUTH=st;if(st==='out'){let g=null;try{g=localStorage.getItem('mkGuest')}catch(e){}if(g!=='1')openLogin()}
   if(st==='in')$('login').hidden=true;acctUI()},
  attach(api,uid,name,remote){const mine=!S.owner||S.owner===uid;
@@ -623,6 +677,8 @@ if(!ready){G.authState('noconfig')}else{
  let uid=null,pending='';
  const api={push:(s,ts,row)=>Promise.all([setDoc(doc(db,'saves',uid),{s,ts}),setDoc(doc(db,'rank',uid),{uid,...row})])};
  window.MKAUTH={logout:()=>signOut(auth)};
+ window.MKBGM={set:(vid,by)=>setDoc(doc(db,'room','bgm'),{vid,at:Date.now(),by})};
+ onSnapshot(doc(db,'room','bgm'),sn=>G.bgm(sn.exists()?sn.data():null),()=>{});
  onSnapshot(collection(db,'rank'),qs=>G.rank(qs.docs.map(d=>d.data())),()=>G.rank([]));
  onAuthStateChanged(auth,async u=>{
   if(!u){uid=null;G.detach();G.authState('out');return}
