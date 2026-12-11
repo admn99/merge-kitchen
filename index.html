@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>머지 키친</title>
-<meta name="claude:search" content="재료를 합쳐 주문을 처리하는 모바일 머지 퍼즐 게임. 생성기 버튼을 눌러 재료를 꺼내고 같은 것 두 개를 끌어다 합치면 다음 단계가 된다. 코인을 모으면 주방에서 마법 공방, 바닷속 왕국, 우주 정거장으로 스테이지가 넘어가며 테마와 색이 바뀐다. 도감, 서빙 연출, 코인으로 사는 업그레이드, 닉네임 로그인 저장, 친구 랭킹, 유튜브로 다 같이 듣는 배경음악이 있다. Foodstars, 머지 게임, 요리 게임과 비슷하다.">
+<meta name="claude:search" content="재료를 합쳐 주문을 처리하는 모바일 머지 퍼즐 게임. 생성기 버튼을 눌러 재료를 꺼내고 같은 것 두 개를 끌어다 합치면 다음 단계가 된다. 코인을 모으면 주방에서 마법 공방, 바닷속 왕국, 우주 정거장으로 스테이지가 넘어가며 테마와 색이 바뀐다. 도감, 서빙 연출, 코인으로 사는 업그레이드, 닉네임 로그인 저장, 친구 랭킹, 유튜브로 다 같이 듣는 배경음악, 화면을 흘러가는 채팅, 친구 화면 구경하기가 있다. Foodstars, 머지 게임, 요리 게임과 비슷하다.">
 <script>
 /* ===== Firebase 설정 =====
    Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)에 나오는 firebaseConfig 값을
@@ -13,7 +13,8 @@ window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyB-fqOzAOLoMoy5y9eLPkT4WqKvzQpuoWg",
   authDomain: "merge-kitchen-5fa4a.firebaseapp.com",
   projectId: "merge-kitchen-5fa4a",
-  appId: "1:1011961937341:web:e2f95ce20496d26be4a6d4"
+  appId: "1:1011961937341:web:e2f95ce20496d26be4a6d4",
+  databaseURL: "https://merge-kitchen-5fa4a-default-rtdb.asia-southeast1.firebasedatabase.app"
 };
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,7 +25,7 @@ window.FIREBASE_CONFIG = {
    PICTURE: 보드 자체 — 칸 위의 재료와 생성기
    COLOUR/TYPE: 스테이지별 바탕·포인트 / Jua + Noto Sans KR
    LAYOUT: 상단 상태바·스테이지 목표, 주문서 줄, 보드, 하단 판매대 */
-:root{color-scheme:light dark;--bg:light-dark(#d9412b,#2a100c);--bg2:light-dark(#b8321f,#1c0a07);--tile:light-dark(#fffaf3,#3b2420);--grout:light-dark(#efe3d3,#2a1815);--ink:light-dark(#2b1610,#fbeee4);--soft:light-dark(#7a5a4c,#c8a99b);--mus:#ffc93c;--card:light-dark(#fff,#33201c);--ok:#2f9e5b;--g1:#ffd966;--g2:#ffb81f;--gs:#c98a00;--gt:#6a4300}
+:root,[data-st="0"]{color-scheme:light dark;--bg:light-dark(#d9412b,#2a100c);--bg2:light-dark(#b8321f,#1c0a07);--tile:light-dark(#fffaf3,#3b2420);--grout:light-dark(#efe3d3,#2a1815);--ink:light-dark(#2b1610,#fbeee4);--soft:light-dark(#7a5a4c,#c8a99b);--mus:#ffc93c;--card:light-dark(#fff,#33201c);--ok:#2f9e5b;--g1:#ffd966;--g2:#ffb81f;--gs:#c98a00;--gt:#6a4300}
 [data-st="1"]{--bg:light-dark(#3d2f86,#150f33);--bg2:light-dark(#2b206a,#0c0822);--tile:light-dark(#f6f3ff,#2a2448);--grout:light-dark(#e1d9f7,#1d1838);--ink:light-dark(#1f1640,#efeaff);--soft:light-dark(#6a5f95,#b0a6d6);--mus:#7ef0c8;--card:light-dark(#fff,#2a2448);--g1:#b4ffe6;--g2:#4fd6a8;--gs:#2a9c78;--gt:#0f4a38}
 [data-st="3"]{--bg:light-dark(#1d5a80,#081a28);--bg2:light-dark(#134461,#040e17);--tile:light-dark(#f2f7fb,#14283a);--grout:light-dark(#d6e4ef,#0d1d2b);--ink:light-dark(#0f2233,#e6f1fa);--soft:light-dark(#557086,#94b0c6);--mus:#ff9a62;--card:light-dark(#fff,#14283a);--g1:#ffc9a6;--g2:#ff8a4c;--gs:#c45a24;--gt:#5a2208}
 [data-st="2"]{--bg:light-dark(#1689a8,#06222c);--bg2:light-dark(#0e6a84,#03161d);--tile:light-dark(#effafc,#0f3340);--grout:light-dark(#cdeef5,#0a2630);--ink:light-dark(#06303d,#e2f7fb);--soft:light-dark(#4d7f8c,#8fc3cf);--mus:#ff8fa0;--card:light-dark(#fff,#0f3340);--g1:#ffc2ca;--g2:#ff7b8a;--gs:#c94a5a;--gt:#5a1220}
@@ -191,6 +192,23 @@ button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
 .bot .bt{font-size:13px;margin-bottom:4px}
 .bot .bar{height:8px;background:rgba(255,255,255,.15)}
 .bot .bar i{transition:width 1s linear}
+.chat{display:flex;gap:8px;margin-top:10px}
+.chat input{flex:1;min-height:46px;border-radius:12px;border:0;background:var(--card);color:var(--ink);font:16px "Noto Sans KR",sans-serif;padding:0 12px;box-shadow:0 3px 0 var(--bg2)}
+.chat input:focus{outline:3px solid var(--mus)}
+.chat button{min-width:72px;min-height:46px;border-radius:12px;background:var(--mus);color:var(--gt);font:16px Jua,sans-serif;box-shadow:0 3px 0 var(--gs)}
+.chat button:disabled,.chat input:disabled{opacity:.55}
+.dan{position:fixed;left:0;right:0;top:0;height:60vh;pointer-events:none;z-index:18;overflow:hidden}
+.dm{position:absolute;left:100%;white-space:nowrap;font:21px/1 Jua,sans-serif;color:#fff;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 2px 4px rgba(0,0,0,.4);will-change:transform}
+.dm small{font-size:13px;margin-right:6px;opacity:.9}
+.rk li[data-w]{cursor:pointer}
+.rk li[data-w] .nm::after{content:" 👀";font-size:14px}
+.spec .spi{display:flex;flex-wrap:wrap;gap:6px 12px;margin:12px 0 8px;font:16px Jua,sans-serif}
+.spec .spo{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.spec .spo div{flex:none;background:var(--card);border-radius:10px;padding:5px 8px;font-size:22px;white-space:nowrap;box-shadow:0 2px 0 var(--grout)}
+.spec .spo div b{font-size:16px;margin-right:4px;opacity:.8}
+.spec .spb{pointer-events:none;touch-action:auto}
+.spec .live{color:#e03131}
+.spec .spo.flash{animation:bump .4s}
 .bookB.can::after{content:"";position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--card)}
 .up{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--grout)}
 .ui{width:50px;height:50px;flex:none;display:grid;place-items:center;font-size:28px;background:var(--grout);border-radius:12px}
@@ -236,6 +254,7 @@ button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
   <button class="cof" id="cof"></button>
 </div>
 <div class="btns"><button class="bookB" id="bookB">📖 도감 <span id="bkN"></span></button><button class="bookB" id="shopB">🛠️ 업그레이드</button><button class="bookB" id="rankB">🏆 랭킹</button></div>
+<form class="chat" id="chf"><input id="chi" maxlength="30" placeholder="채팅 (30자)" autocomplete="off" enterkeyhint="send" aria-label="채팅"><button id="chs" type="submit">보내기</button></form>
 <p class="msg" id="msg" aria-live="polite"></p>
 <button class="reset" id="reset">처음부터 다시 하기</button>
 </div>
@@ -260,6 +279,9 @@ button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
 <button class="lb2" type="button" id="ytB">🎵 모두에게 틀기</button><button class="lb3" type="button" id="ytS">노래 끄기 (모두에게)</button></div>
 <p class="rkn">노래는 반복 재생돼요. 같이 듣기를 켠 사람은 모두 같은 곡의 같은 부분을 듣게 돼요.</p></div></div>
 <div class="ytw off" id="ytw" aria-label="재생 중인 노래"><div id="ytp"></div></div>
+<div class="modal" id="spec" hidden><div class="sheet spec" id="spSh" role="dialog" aria-label="구경하기"><div class="sh"><h2 id="spN">구경하기</h2><span class="dn" id="spS"></span><button class="x" aria-label="닫기">✕</button></div>
+<div class="spi" id="spI"></div><div class="spo" id="spO"></div><div class="board spb" id="spB"></div></div></div>
+<div class="dan" id="dan" aria-hidden="true"></div>
 <div class="modal" id="clr" hidden><div class="sheet clr" role="dialog" aria-label="스테이지 클리어"><div class="sh"><span class="dn"></span><button class="x" aria-label="닫기">✕</button></div><div id="clrB"></div></div></div>
 
 <script>
@@ -331,7 +353,12 @@ function fixup(){S.st=S.st||0;S.seen=S.seen||{};S.earned=S.earned||0;S.up=Object
 fixup();
 let CL=null,UID=null,cloudT=null,cloudBusy=false,RANK=null,nick='',AUTH='noconfig';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const save=()=>{S.ts=Date.now();try{localStorage.setItem('mergeKitchen1',JSON.stringify(S))}catch(e){}if(CL)cloudSave()};
+let watchers=0,liveT=null,liveLast=0,lastFx=null;
+function pushLive(){if(!CL||!watchers||!window.MKLIVE)return;clearTimeout(liveT);
+ liveT=setTimeout(()=>{liveLast=Date.now();window.MKLIVE.push({b:S.b,o:S.orders.map(o=>({w:o.who,i:o.items})),co:S.co,st:S.st,lv:S.lv,en:S.en,fx:lastFx}).catch(()=>{})},Math.max(0,1000-(Date.now()-liveLast)))}
+function fx(k,i){lastFx={k,i,t:Date.now()};pushLive()}
+setInterval(()=>{if(watchers&&Date.now()-liveLast>5000)pushLive()},5000);
+const save=()=>{S.ts=Date.now();try{localStorage.setItem('mergeKitchen1',JSON.stringify(S))}catch(e){}if(CL){cloudSave();pushLive()}};
 function cloudSave(){clearTimeout(cloudT);cloudT=setTimeout(async()=>{if(!CL)return;if(cloudBusy){cloudSave();return}cloudBusy=true;
  try{await CL.push(JSON.stringify(S),S.ts,{name:nick,st:S.st,earned:S.earned||0,seen:Object.keys(S.seen).length,lv:S.lv,t:Date.now()})}catch(e){say('☁️ 저장에 실패했어요. 인터넷을 확인해 주세요')}
  cloudBusy=false},2500)}
@@ -425,7 +452,7 @@ function spawn(gi){const k=S.b[gi].g;
  const r=Math.floor(gi/COLS),c=gi%COLS,best=near(r,c);
  if(best<0){SFX.err();say('작업대가 꽉 찼어요! 판매대에 팔아 공간을 만드세요');return}
  const lv=()=>Math.random()<(S.st?.06:.12)+.05*S.up.luck&&!ALL[k].tool?1:0;
- S.en--;const l1=lv();S.b[best]={c:k,l:l1};SFX.spawn();if(l1)setTimeout(SFX.lucky,130);
+ S.en--;const l1=lv();S.b[best]={c:k,l:l1};SFX.spawn();fx('p',best);if(l1)setTimeout(SFX.lucky,130);
  if(Math.random()<.08*S.up.dbl){const b2=near(r,c);if(b2>=0){const l2=lv();S.b[b2]={c:k,l:l2};setTimeout(SFX.bonus,200);if(l2)setTimeout(SFX.lucky,450)}}
  render(best);bd.children[gi].classList.add('tap')}
 
@@ -433,7 +460,7 @@ function drop(f,t){if(f===t)return;const A=S.b[f],B=S.b[t];
  if(A.g||(B&&B.g)){SFX.swap();S.b[t]=A;S.b[f]=B||null;return render()}
  if(!B){SFX.swap();S.b[t]=A;S.b[f]=null;return render()}
  if(B.c===A.c&&B.l===A.l&&A.l<ALL[A.c].it.length-1){
-  S.b[t]={c:A.c,l:A.l+1};S.b[f]=null;SFX.merge(A.l+1);const key=A.c+(A.l+1);
+  S.b[t]={c:A.c,l:A.l+1};S.b[f]=null;SFX.merge(A.l+1);fx('m',t);const key=A.c+(A.l+1);
   if(!S.seen[key]){S.seen[key]=1;setTimeout(SFX.discover,280);say(`새로 발견! ${info(A.c,A.l+1).join(' ')}`);addXp(A.l+1)}
   return render(t)}
  SFX.swap();S.b[t]=A;S.b[f]=B;render()}
@@ -474,7 +501,7 @@ $('orders').addEventListener('click',e=>{const ni=e.target.closest('.need span')
   setTimeout(()=>f.remove(),620+j*90)});
  m.forEach(i=>S.b[i]=null);const r=reward(o);render(null,true);
  setTimeout(()=>{card.insertAdjacentHTML('beforeend',`<div class="stamp"><div>😋 고마워요!<small>+🪙${r.co} · ⭐+${r.xp}</small></div></div>`);
-  SFX.serve();burst(cx,cy);flyCoins(cx,cy,r.co)},540);
+  SFX.serve();burst(cx,cy);flyCoins(cx,cy,r.co);fx('s',k)},540);
  setTimeout(()=>card.classList.add('leave'),1350);
  setTimeout(()=>{addXp(r.xp);const old={};
   document.querySelectorAll('.ord[data-id]').forEach(c=>old[c.dataset.id]=c.getBoundingClientRect().left);
@@ -523,7 +550,7 @@ $('shop').addEventListener('click',e=>{const b=e.target.closest('.buy');
   say(`${u.ic} ${u.nm} 레벨 ${S.up[u.k]}!`);render();shop();burst(r.left+r.width/2,r.top+r.height/2);return}
  if(e.target.id==='shop'||e.target.closest('.x'))$('shop').hidden=true});
 $('book').addEventListener('click',e=>{if(e.target.id==='book'||e.target.closest('.x'))$('book').hidden=true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('book').hidden=true;$('rank').hidden=true;$('login').hidden=true;$('shop').hidden=true;$('clr').hidden=true;$('bgm').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('book').hidden=true;$('rank').hidden=true;$('login').hidden=true;$('shop').hidden=true;$('clr').hidden=true;$('bgm').hidden=true;if(!$('spec').hidden)closeSpec()}});
 
 const bd=$('board');
 bd.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-i]');if(!c)return;
@@ -571,7 +598,7 @@ function botTick(){const l=S.up.bot;if(!l||botBusy)return;if(!S.rbt)S.rbt=Date.n
  setTimeout(()=>{f.style.left=c.left+c.width/2+'px';f.style.top=c.top+c.height/2+'px';f.style.transform='translate(-50%,-50%) scale(1)'},30);
  const place=()=>{if(drag||busy){setTimeout(place,200);return}
   f.remove();if(S.b[t]){const e2=S.b.map((x,i)=>x?-1:i).filter(i=>i>=0);if(!e2.length){botBusy=false;render();return}t=e2[rnd(e2.length)]}
-  S.b[t]={c:k,l:lv};botBusy=false;SFX.bot();if(lv)setTimeout(SFX.lucky,150);render(t);const r=bd.children[t].getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2)};
+  S.b[t]={c:k,l:lv};botBusy=false;SFX.bot();fx('p',t);if(lv)setTimeout(SFX.lucky,150);render(t);const r=bd.children[t].getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2)};
  setTimeout(place,560)}
 function offline(){const l=S.up.bot;if(!l||!S.rbt)return;const iv=BOT[l]*1000,n=Math.floor((Date.now()-S.rbt)/iv);if(n<1)return;
  const empt=S.b.map((x,i)=>x?-1:i).filter(i=>i>=0),m=Math.min(n,empt.length),got=[];
@@ -595,9 +622,10 @@ function drawRank(){const L=$('rkL');acctUI();$('rkMe').textContent=CL?'☁️ �
  const rows=RANK.slice().sort((a,b)=>(b.st||0)-(a.st||0)||(b.earned||0)-(a.earned||0));
  const md=['🥇','🥈','🥉'];
  L.innerHTML=rows.map((r,i)=>{const st=ST[Math.min(ST.length-1,Math.max(0,+r.st||0))];
-  return`<li class="${r.uid===UID?'me':''}"><span class="n">${md[i]||i+1}</span><span class="nm">${esc(r.name||'플레이어')}<small>${st.em} ${(+r.st||0)+1}스테이지 · Lv${esc(+r.lv||1)}</small></span><span class="sc">🪙${esc(+r.earned||0)}<small>📖 ${esc(+r.seen||0)}개 발견</small></span></li>`}).join('')}
+  return`<li class="${r.uid===UID?'me':''}"${r.uid&&r.uid!==UID?` data-w="${esc(r.uid)}" data-nm="${esc(r.name||'플레이어')}"`:''}><span class="n">${md[i]||i+1}</span><span class="nm">${esc(r.name||'플레이어')}<small>${st.em} ${(+r.st||0)+1}스테이지 · Lv${esc(+r.lv||1)}</small></span><span class="sc">🪙${esc(+r.earned||0)}<small>📖 ${esc(+r.seen||0)}개 발견</small></span></li>`}).join('')}
 $('rankB').addEventListener('click',()=>{drawRank();$('rank').hidden=false});
 $('rank').addEventListener('click',e=>{
+ const sw=e.target.closest('li[data-w]');if(sw){openSpec(sw.dataset.w,sw.dataset.nm);return}
  if(e.target.closest('#loB')){window.MKAUTH&&window.MKAUTH.logout();$('rank').hidden=true;return}
  if(e.target.closest('#liB')){$('rank').hidden=true;openLogin();return}
  if(e.target.id==='rank'||e.target.closest('.x'))$('rank').hidden=true});
@@ -640,10 +668,54 @@ $('ytB').addEventListener('click',async()=>{const id=ytId($('ytu').value);if(!id
  catch(e){say(/permission/.test(e&&e.code||'')?'🎵 Firestore 규칙에 room 부분을 추가해 주세요':'🎵 노래를 틀지 못했어요')}});
 $('ytS').addEventListener('click',async()=>{if(!window.MKBGM)return;try{await window.MKBGM.set('',nick||'플레이어');say('🎵 노래를 껐어요')}catch(e){say('🎵 노래를 끄지 못했어요')}});
 setInterval(()=>{if(listen&&BG&&BG.vid)syncBgm()},4000);
+let chatCd=0,lanes=[];
+function chatUI(){const ok=!!CL&&!!window.MKCHAT,cd=chatCd>Date.now();$('chi').disabled=!ok;$('chs').disabled=!ok||cd;
+ $('chi').placeholder=ok?'채팅 (30자)':'로그인하면 채팅할 수 있어요';$('chs').textContent=cd?Math.ceil((chatCd-Date.now())/1000)+'초':'보내기'}
+$('chf').addEventListener('submit',async e=>{e.preventDefault();const t=$('chi').value.trim().slice(0,30);
+ if(!t||!CL||!window.MKCHAT||chatCd>Date.now())return;chatCd=Date.now()+3000;$('chi').value='';chatUI();
+ const iv=setInterval(()=>{chatUI();if(chatCd<=Date.now())clearInterval(iv)},250);
+ try{await window.MKCHAT.send(t,nick||'플레이어')}catch(err){say('💬 채팅을 보내지 못했어요')}});
+const hue=u=>{let h=0;for(const c of String(u))h=(h*31+c.charCodeAt(0))%360;return h};
+function danmaku(m){if(!m||!m.t||Date.now()-(m.at||0)>8000)return;
+ const box=$('dan'),el=document.createElement('div');el.className='dm';
+ const nm=document.createElement('small');nm.textContent=m.n||'';el.appendChild(nm);el.appendChild(document.createTextNode(String(m.t).slice(0,30)));
+ el.style.color=`hsl(${hue(m.u)} 90% 78%)`;
+ const H=34,top0=70,nL=Math.max(3,Math.floor((box.clientHeight-top0)/H)),now=Date.now();
+ let li=0,best=Infinity;for(let i=0;i<nL;i++){const f=lanes[i]||0;if(f<=now){li=i;best=-1;break}if(f<best){best=f;li=i}}
+ el.style.top=top0+li*H+'px';box.appendChild(el);
+ const w=el.offsetWidth,dur=7000,dist=innerWidth+w,sp=dist/dur;lanes[li]=now+(w+40)/sp;
+ const a=el.animate([{transform:'translateX(0)'},{transform:`translateX(${-dist}px)`}],{duration:dur,easing:'linear'});
+ a.onfinish=()=>el.remove();setTimeout(()=>el.remove(),dur+500)}
+let specU=null,specV=null,specFx=0,specTm=null;
+function openSpec(u,nm){if(!CL||!window.MKLIVE){say('👀 로그인하면 구경할 수 있어요');return}
+ specU=u;specV=null;specFx=Date.now();$('spN').textContent='👀 '+(nm||'친구');$('spI').textContent='불러오는 중…';$('spO').innerHTML='';$('spB').innerHTML='';
+ $('rank').hidden=true;$('spec').hidden=false;window.MKLIVE.watch(u,v=>{specV=v;drawSpec()});
+ clearInterval(specTm);specTm=setInterval(()=>{if(specV)drawSpecStatus()},2000)}
+function closeSpec(){$('spec').hidden=true;specU=null;clearInterval(specTm);window.MKLIVE&&window.MKLIVE.stop()}
+$('spec').addEventListener('click',e=>{if(e.target.id==='spec'||e.target.closest('.x'))closeSpec()});
+function drawSpecStatus(){const ago=Math.round((Date.now()-(specV.t||0))/1000);
+ $('spS').innerHTML=ago<12?'<span class="live">● 실시간</span>':`마지막 모습 · ${ago<60?ago+'초':ago<3600?Math.round(ago/60)+'분':Math.round(ago/3600)+'시간'} 전`}
+function drawSpec(){if(!specV||!specV.j){$('spI').textContent='아직 구경할 기록이 없어요. 친구가 게임을 열면 보여요.';$('spS').textContent='';return}
+ let d;try{d=JSON.parse(specV.j)}catch(e){return}
+ const si=Math.min(ST.length-1,Math.max(0,+d.st||0)),st=ST[si],lv=+d.lv||1;$('spSh').dataset.st=si;drawSpecStatus();
+ $('spI').innerHTML=`<span>${st.em} ${si+1}스테이지</span><span>Lv${lv}</span><span>🪙${+d.co||0}</span><span>⚡${+d.en||0}</span>`;
+ const ok=(c,l)=>ALL[c]&&ALL[c].it[l];
+ $('spO').innerHTML=(d.o||[]).map(o=>`<div><b>${esc(String(o.w||'').split(' ')[0])}</b>${(o.i||[]).filter(r=>ok(r.c,r.l)).map(r=>info(r.c,r.l)[0]).join('')}</div>`).join('');
+ const b=Array.isArray(d.b)?d.b:[];
+ $('spB').innerHTML=Array.from({length:N},(_,i)=>{const x=b[i];
+  if(!x)return'<div class="c"></div>';
+  if(x.g&&ALL[x.g]){const g=ALL[x.g],lk=lv<g.un;return`<div class="c g${lk?' lock':''}">${lk?'<span class="lk">🔒</span>':''}<span class="ge">${g.gen}</span><span class="gl">${lk?'Lv'+g.un+' 오픈':g.sn}</span></div>`}
+  if(!ok(x.c,x.l))return'<div class="c"></div>';
+  return`<div class="c it${x.l===ALL[x.c].it.length-1?' max':''}">${info(x.c,x.l)[0]}<span class="lvl">${x.l+1}</span></div>`}).join('');
+ const f=d.fx;if(f&&f.t>specFx){specFx=f.t;
+  if(f.k==='s'){const o=$('spO');o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash');const r=o.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2)}
+  else{const c=$('spB').children[f.i];if(c){c.classList.add('pop');if(f.k==='m'){const r=c.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2)}}}}}
 window.MKG={
+ chat(m){danmaku(m)},
+ watchers(n){const was=watchers;watchers=n;if(n&&!was){liveLast=0;pushLive()}},
  bgm(d){const prev=BG&&BG.vid;BG=d;if(d&&d.vid&&d.vid!==prev&&d.by&&d.by!==nick&&lastBy!==null)say(`🎵 ${d.by}님이 노래를 ${prev?'바꿨어요':'틀었어요'}`);lastBy=d?d.by:'';if(d&&d.vid)loadYT();syncBgm()},
  authState(st){AUTH=st;if(st==='out'){let g=null;try{g=localStorage.getItem('mkGuest')}catch(e){}if(g!=='1')openLogin()}
-  if(st==='in')$('login').hidden=true;acctUI()},
+  if(st==='in')$('login').hidden=true;acctUI();chatUI()},
  attach(api,uid,name,remote){const mine=!S.owner||S.owner===uid;
   const useRemote=!!(remote&&remote.s&&(!mine||(remote.ts||0)>(S.ts||0)));
   if(useRemote){try{S=JSON.parse(remote.s)}catch(e){S=fresh(0)}}else if(!mine)S=fresh(0);
@@ -652,6 +724,7 @@ window.MKG={
  detach(){const was=!!CL;CL=null;UID=null;nick='';if(was){S=fresh(0);fixup();fill();render();say('로그아웃했어요')}acctUI()},
  rank(arr){RANK=arr;if(!$('rank').hidden)drawRank()},
  err(t){$('lerr').textContent=t}};
+chatUI();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!drag&&!busy){offline();render()}});
 setInterval(()=>{botTick();if(S.up.bot)botUI();const before=S.en;regen();if(S.en!==before){$('en').textContent=S.en;$('enT').textContent=S.en<EMAX?'/'+EMAX:'MAX';save()}},1000);
 }
@@ -660,6 +733,7 @@ setInterval(()=>{botTick();if(S.up.bot)botUI();const before=S.en;regen();if(S.en
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,updateProfile} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,collection,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getDatabase,ref,set,push,remove,onValue,onChildAdded,query,orderByChild,startAt,onDisconnect} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 const G=window.MKG,C=window.FIREBASE_CONFIG||{},$=id=>document.getElementById(id);
 const ready=C.apiKey&&!/붙여넣기/.test(C.apiKey+C.projectId+C.appId);
 if(!ready){G.authState('noconfig')}else{
@@ -674,15 +748,25 @@ if(!ready){G.authState('noconfig')}else{
   if(/operation-not-allowed|configuration-not-found/.test(c))return'Firebase에서 이메일/비밀번호 로그인을 켜 주세요';
   if(/permission-denied/.test(c))return'Firestore 규칙 설정을 확인해 주세요';
   return'문제가 생겼어요 ('+c+')'};
- let uid=null,pending='';
+ let uid=null,pending='',wOff=null,specOff=null;
+ const rdb=getDatabase(app,C.databaseURL||`https://${C.projectId}-default-rtdb.firebaseio.com`);
+ onChildAdded(query(ref(rdb,'chat'),orderByChild('at'),startAt(Date.now()-4000)),sn=>G.chat(sn.val()));
+ window.MKCHAT={send:async(t,n)=>{const r=push(ref(rdb,'chat'));await set(r,{t,n,u:uid,at:Date.now()});
+  onDisconnect(r).remove();setTimeout(()=>remove(r).catch(()=>{}),15000)}};
+ window.MKLIVE={push:d=>set(ref(rdb,'live/'+uid),{j:JSON.stringify(d),t:Date.now()}),
+  watch:(target,cb)=>{window.MKLIVE.stop();const wr=ref(rdb,`watch/${target}/${uid}`);set(wr,true).catch(()=>{});onDisconnect(wr).remove();
+   const un=onValue(ref(rdb,'live/'+target),sn=>cb(sn.val()),()=>cb(null));specOff=()=>{un();remove(wr).catch(()=>{})}},
+  stop:()=>{if(specOff){specOff();specOff=null}}};
  const api={push:(s,ts,row)=>Promise.all([setDoc(doc(db,'saves',uid),{s,ts}),setDoc(doc(db,'rank',uid),{uid,...row})])};
  window.MKAUTH={logout:()=>signOut(auth)};
  window.MKBGM={set:(vid,by)=>setDoc(doc(db,'room','bgm'),{vid,at:Date.now(),by})};
  onSnapshot(doc(db,'room','bgm'),sn=>G.bgm(sn.exists()?sn.data():null),()=>{});
  onSnapshot(collection(db,'rank'),qs=>G.rank(qs.docs.map(d=>d.data())),()=>G.rank([]));
  onAuthStateChanged(auth,async u=>{
+  if(wOff){wOff();wOff=null}G.watchers(0);
   if(!u){uid=null;G.detach();G.authState('out');return}
   uid=u.uid;let remote=null;
+  wOff=onValue(ref(rdb,'watch/'+u.uid),sn=>G.watchers(sn.exists()?Object.keys(sn.val()).length:0),()=>{});
   try{const sn=await getDoc(doc(db,'saves',u.uid));if(sn.exists())remote=sn.data()}catch(e){G.err(msg(e))}
   G.attach(api,u.uid,u.displayName||pending||'플레이어',remote);G.authState('in')});
  const form=$('lf'),bIn=$('lin'),bUp=$('lup');
